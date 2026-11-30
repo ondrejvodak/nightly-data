@@ -52,9 +52,11 @@ its print tables pair each print's TCGplayer product with its Cardmarket
 product by hand, and our printing of that TCGplayer product takes that
 Cardmarket product. That prices the promos and prize cards and settles
 versions close in price (28 Oct 2026: 867 printings gained a euro price,
-8 changed). Not taken: a product already held by a sibling printing of
-the same number and set (PRB foil and plain reprint, one Cardmarket
-product) or by a printing with no TCGplayer price, and a pair more than 4x off the TCGplayer price (Cardmarket
+8 changed). A sibling printing of the same number and set that holds the
+product takes the one the printing gives up, when that suits its price
+(The Best's versions close in price swap otherwise). Not taken: a product
+held by such a sibling when nothing suits it (PRB foil and plain reprint,
+one Cardmarket product) or by a printing with no TCGplayer price, and a pair more than 4x off the TCGplayer price (Cardmarket
 mixes some promo versions under one product: Illustration Box $17 vs EUR
 109).
 
@@ -214,7 +216,8 @@ def limitless_pairs(cards, mapping, guide, products, foreign):
     owner = collections.defaultdict(list)
     for pid, cid in mapping.items():
         owner[cid].append(pid)
-    taken_by, changed, added, kept = set(), 0, 0, 0
+    number_of = {p["idProduct"]: m.group(1) for p in products if (m := NUMBER.search(p["name"]))}
+    taken_by, changed, added, kept, swapped = set(), 0, 0, 0, 0
     for tcg, (num, cm) in limitless.pairs(state).items():
         cid = by_pid.get(tcg)
         if not cid or by_id[cid]["num"] != num:
@@ -224,15 +227,30 @@ def limitless_pairs(cards, mapping, guide, products, foreign):
         if holder == cid:
             taken_by.add(key)
             continue
-        # PRB foil and plain reprint: two TCGplayer products, one Cardmarket
-        # product, already priced on the sibling. Nor is a product taken
-        # from a printing it is the only price of (ST-10's Nami, which
-        # TCGplayer sells as a promo copy of its own).
-        if holder in by_id and (by_id[holder]["num"] == num and by_id[holder]["set"] == c["set"]
-                                or not by_id[holder].get("usd")):
-            kept += 1
-            continue
         if c.get("usd") and trend(guide.get(cm, {})) and ratio(trend(guide[cm]) * 1.12, c["usd"]) > 4:
+            continue
+        swap = None
+        if holder in by_id and by_id[holder]["num"] == num and by_id[holder]["set"] == c["set"]:
+            # A sibling of the same number and set holds it. Two versions
+            # close in price swap products when priced by price alone (30 Nov
+            # 2026, The Best: Marco's full art and alt art each held the
+            # other's, the Jolly Roger foils the plain reprints'). When this
+            # printing gives up one product of the number that suits the
+            # sibling's price, the sibling takes it. Otherwise it is the PRB
+            # foil and plain reprint: two TCGplayer products, one Cardmarket
+            # product, already priced on the sibling.
+            h = by_id[holder]
+            give = owner[cid][0] if len(owner[cid]) == 1 else None
+            g = trend(guide.get(int(give), {})) if give else None
+            if not (give and give not in taken_by and number_of.get(int(give)) == num
+                    and h.get("usd") and g and ratio(g * 1.12, h["usd"]) <= 4):
+                kept += 1
+                continue
+            swap = give
+        # Nor is a product taken from a printing it is the only price of
+        # (ST-10's Nami, which TCGplayer sells as a promo copy of its own).
+        elif holder in by_id and not by_id[holder].get("usd"):
+            kept += 1
             continue
         if owner[cid]:
             changed += 1
@@ -242,9 +260,14 @@ def limitless_pairs(cards, mapping, guide, products, foreign):
             mapping.pop(old, None)
         if holder:
             owner[holder].remove(key)
+        if swap:
+            mapping[swap] = holder
+            owner[holder].append(swap)
+            swapped += 1
         mapping[key] = cid
         owner[cid] = [key]
         taken_by.add(key)
+    print(f"  Limitless: {swapped} siblings took the product the printing gave up", file=sys.stderr)
     return taken_by, changed, added, kept
 
 
