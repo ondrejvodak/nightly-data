@@ -60,7 +60,7 @@ def group_code(abbr):
     """TCGplayer's abbreviation -> the set code the catalog files it under,
     or None for a group Bandai's list already covers card by card.
     'OP17 RE' -> 'OP17-RE', 'ST-01 PRE' -> 'ST01-PRE', 'OP-DD' -> 'DEMO'."""
-    abbr = abbr.strip()
+    abbr = canon(abbr)
     if m := re.fullmatch(r"(OP|EB)(\d+)\s+(RE|PRE|ANN)", abbr):
         return f"{m.group(1)}{m.group(2)}-{m.group(3)}"
     if m := re.fullmatch(r"ST-(\d+)\s+PRE", abbr):
@@ -69,11 +69,21 @@ def group_code(abbr):
             "OP-CS": "COLLECTION", "OP-PR": "PROMO"}.get(abbr)
 
 
-def booster_code(abbr):
-    """'OP01' -> 'OP-01', 'EB01' -> 'EB-01'; ST-01, PRB-01, OP14-EB04 as is."""
-    if m := re.fullmatch(r"(OP|EB)(\d+)", abbr.strip()):
+def canon(abbr):
+    """TCGplayer's abbreviation with the dash our set codes use: TCGplayer
+    renamed PRB-01, PRB-02 and LT-01 to PRB01, PRB02, LT01 on 2026-12-02."""
+    abbr = abbr.strip()
+    if m := re.fullmatch(r"(PRB|LT|ST)(\d+)", abbr):
         return f"{m.group(1)}-{m.group(2)}"
-    return abbr.strip()
+    return abbr
+
+
+def booster_code(abbr):
+    """'OP01' -> 'OP-01', 'EB01' -> 'EB-01', 'PRB01' -> 'PRB-01'; ST-01, OP14-EB04 as is."""
+    abbr = canon(abbr)
+    if m := re.fullmatch(r"(OP|EB)(\d+)", abbr):
+        return f"{m.group(1)}-{m.group(2)}"
+    return abbr
 
 
 EVENT_NAMES = {"RE": "Release Event", "PRE": "Pre-Release", "ANN": "Anniversary Tournament"}
