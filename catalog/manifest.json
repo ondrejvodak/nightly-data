@@ -1,13 +1,13 @@
 {
- "built": "2026-12-18T01:09Z",
+ "built": "2026-12-18T19:53Z",
  "files": {
   "cardmarket_map.json": {
    "bytes": 230979,
    "sha256": "2050227a2adabdead88584ec24d068eefd1cc0c190ead3251660f8be8adc5294"
   },
   "cards.json": {
-   "bytes": 3663753,
-   "sha256": "7da20673a64d6b462f3fd59d23abc9401ded560d506a486c4b2e404fd3ad1a0a"
+   "bytes": 3689646,
+   "sha256": "67712b804d647fcb3c54ecda29ace7977cff25cabf8bec37dfd9b0e1a8e7adad"
   },
   "cards_ja.json": {
    "bytes": 2715204,
@@ -18,6 +18,6 @@
    "sha256": "0e4ab09f4d66ff27f4bf77a8d03c8fa91f21b85ece745af63347b3b4cc2b41bf"
   }
  },
- "published": "2026-12-18T01:12Z",
+ "published": "2026-12-18T19:53Z",
  "schema": 1
 }

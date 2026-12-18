@@ -182,6 +182,9 @@ SET_FIXES = {
 
 def title_name(label):
     """'BOOSTER PACK -ROMANCE DAWN- [OP-01]' -> 'Romance Dawn'."""
+    # Some nights the label ends in its code ("… -ROMANCE DAWN- [OP-01]"): drop
+    # it first, or the greedy match runs on to the hyphen inside "OP-01".
+    label = re.sub(r"\s*\[[^\]]*\]\s*$", "", label)
     m = re.search(r"-(.+)-", label)
     name = m.group(1).strip() if m else label
     small = {"of", "the", "in", "on", "and", "a", "an", "to", "vol.2"}
@@ -329,8 +332,10 @@ def main():
     # Bandai's selector sometimes drops a product for a while (EB-05 went
     # missing a week before release), so what the last build had and this one
     # did not read is carried over as it was.
+    previous_var = {}
     if OUT.exists():
         previous = json.loads(OUT.read_text())
+        previous_var = {c["id"]: c["var"] for c in previous["cards"] if c.get("var")}
         codes = {s["code"] for s in sets}
         kept = [c for c in previous["cards"] if c["id"] not in cards and "_t" not in c["id"]]
         for c in kept:
@@ -369,6 +374,15 @@ def main():
     for pid, c in cards.items():
         if pid in variants and "_" in pid:
             c["var"] = variants[pid]
+    # Some nights optcgapi names its cards without the "(Manga)" / "(Parallel)"
+    # qualifiers (16-18 Dec 2026: 1445 tagged printings fell to 72). A printing's
+    # variant never changes, so what the last build knew stays.
+    carried = 0
+    for pid, c in cards.items():
+        if "var" not in c and pid in previous_var:
+            c["var"] = previous_var[pid]
+            carried += 1
+    print(f"  {sum(1 for c in cards.values() if c.get('var'))} printings tagged with a variant, {carried} carried from the last build")
     priced = 0
     for pid, c in cards.items():
         price, img = prices.get(pid, (None, None))
