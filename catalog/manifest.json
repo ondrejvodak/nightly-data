@@ -1,23 +1,23 @@
 {
- "built": "2026-12-26T01:45Z",
+ "built": "2026-12-27T01:00Z",
  "files": {
   "cardmarket_map.json": {
-   "bytes": 230958,
-   "sha256": "71915b5e1a2f843cfec826cd7f52ed5fde4a218e91cdf2687fab8e127c48901a"
+   "bytes": 231103,
+   "sha256": "0c04f3f7fb7768b88a1c72cafae96483724055ff560358ec020982448c0d33ed"
   },
   "cards.json": {
-   "bytes": 3708090,
-   "sha256": "59d10c029cecfa9d6b3b4fccbfc8c326b28ad059028178cbf0cae7c5c0fa208d"
+   "bytes": 3685366,
+   "sha256": "931f052fe454ab71dc64818654650650625a1b257f92562d29b1e87b89b49523"
   },
   "cards_ja.json": {
    "bytes": 2732529,
-   "sha256": "38a559020829147f2ae6a2503efa74e2fc3fdc77cba895e0e4ee557cb1ed872d"
+   "sha256": "fbd0586bda70844c865ee5457f547b66986151f84854a3083804d38e9eafc16e"
   },
   "tcg_products.json": {
-   "bytes": 186747,
-   "sha256": "3fb821560ab5d3c7f26ade906160dd186db6fd24fbe855d3803e3231d831e1a7"
+   "bytes": 186836,
+   "sha256": "6f1d9f244fd03dcad582086729264adbc9271e3dae0a773995bffe1cd288ee38"
   }
  },
- "published": "2026-12-26T01:48Z",
+ "published": "2026-12-27T01:02Z",
  "schema": 1
 }
